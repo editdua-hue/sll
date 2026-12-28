@@ -15,21 +15,23 @@
 
 - Single-page app served via `index.html` with CSS and libraries loaded as local assets; image assets present.
 - UI includes data tables for reports, dialogs/modals for payment and draft flows, thermal print layouts for 58mm/80mm receipt widths.
-- Form Tambah/Edit Produk has a distinct "⚡ KONVERSI HARGA PECAHAN" panel (blue accent) placed above price fields; live calculation preview appears while typing.
+- Form Tambah/Edit Produk has a distinct "⚡ KONVERSI HARGA PECAHAN" panel (blue accent) above price fields; live calculation preview while typing.
 - Existing multi-unit pricing logic in the product form must remain untouched when modifying adjacent code.
 
 ## Decisions, constraints & rationale
 
-- Project source originally a ZIP; extracted to `pos/` folder to fix missing `package.json` error. Full ZIPs are delivered on request (`sinar-logam-pos-pecahan.zip`, 66 files).
-- Backend: Supabase cloud configured with credentials (stored securely), but database schema not yet created — no tables and missing the required `sinarlogam_atomic_stock_checkout_v2` function called on every saved transaction.
-- App works fully in offline/local mode; cloud sync and online stock validation fail until schema + checkout function are deployed.
-- Health check passed: 41 code files, all assets exist, 5/6 tests pass; one display-only failure in report-table rendering after saving (data correctness confirmed).
-- Bulk-unit conversion feature added (new script file registered in load order): preset unit contents (lusin=12, kodi=24, gross=144, rim=500, editable), input harga nota per unit besar + optional harga jual/jumlah beli → auto-fills MODAL, HARGA JUAL (ribuan), and STOK per pcs in the product form.
+- Project source originally a ZIP; extracted to `pos/` folder to fix missing `package.json` error. Full ZIPs delivered on request (`sinar-logam-pos-pecahan.zip`, now 67 files).
+- Backend: Supabase cloud configured with credentials (stored securely), but database schema not yet created — no tables and missing the required `sinarlogam_atomic_stock_checkout_v2` function called on every saved transaction. Cloud sync won't move data until schema + checkout function are deployed.
+- Sync architecture: silent sync engine `_syncSilent` in `core.js` (push all data to cloud + pull updates), used by auto-sync after changes. Realtime cross-device sync + post-save sync already exist.
+- Sync modules elsewhere: karyawan uses a 30s timer + `syncOnce()`; operasional (setoran/shift) has polling merge. Stock writes to cloud go through `_posSyncCatalogStockNow` (used by barang masuk/keluar, PO, harga massal).
+- Added: 5-minute periodic sync heartbeat timer calling the existing sync engine; defers while checkout in progress and while offline (engine handles blocking). Instant sync paths left intact.
+- Bulk-unit conversion feature added (separate script in load order): preset unit contents (lusin=12, kodi=24, gross=144, rim=500, editable), harga nota per unit besar + optional jual/beli → auto-fills MODAL, HARGA JUAL, STOK per pcs.
+- Health check passed: 41 code files, all assets exist, 5/6 tests pass; one display-only failure in report-table rendering after saving (data correct).
 - Verification method: code + syntax checks only (no in-browser clicking); user testing is the follow-up.
 
 ## Open questions & assumptions
 
-- Awaiting explicit go-ahead to provision Supabase schema + checkout function.
+- Awaiting explicit go-ahead to provision Supabase schema + checkout function (offered again after the 5-min sync timer was added).
 - Root cause of minor report-table display failure not investigated (low priority).
-- Whether offline-first is the primary deployment mode or cloud sync is required for multi-device usage.
-- Conversion feature not yet user-tested in browser; may need UX fixes after trial.
+- Whether offline-first is primary deployment mode or cloud sync is required for multi-device usage.
+- Conversion feature and 5-min sync timer not yet user-tested; may need fixes after trial.
