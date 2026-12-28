@@ -1,0 +1,131 @@
+SUSUNAN FILE
+- index.html      : halaman utama (kode yang dulu menempel di sini sudah dipindah ke sumber/)
+- sumber/         : kode asli yang mudah dibaca. UBAH DI SINI.
+- js/             : versi ringkas untuk dijalankan (jangan diubah langsung)
+- style.css       : tampilan asli. style.min.css = versi ringkas yang dipakai
+- build.sh        : setelah mengubah sumber/ atau style.css, jalankan "sh build.sh"
+- js/config.local.js (opsional) : taruh di folder js/ seperti sebelumnya
+
+PEMBARUAN — PRODUK PECAHAN OTOMATIS
+- Di panel "⚖️ MASTER HARGA PECAHAN SATUAN", tekan "SIMPAN HARGA":
+  setiap pecahan (selain jumlah 1) otomatis jadi produk baru di Katalog Master.
+  Contoh: PAKU 1 1/2" (KG) → "PAKU 1 1/2" 0,25 KG" dan "PAKU 1 1/2" 0,5 KG" (satuan PCS).
+- Harga jual = harga pecahan yang diisi. Modal = modal produk utama × jumlah pecahan.
+- Barcode produk pecahan = barcode pecahan, jadi langsung terbaca di menu transaksi.
+- Stok produk pecahan diambil dari produk utama: jual 1 × "0,25 KG" → stok utama berkurang 0,25 KG.
+- Produk lama yang sudah punya harga pecahan: buka panelnya, pilih barang, tekan "SIMPAN HARGA" sekali.
+- Menghapus harga pecahan juga menghapus produk pecahannya dari Katalog Master.
+- File yang diubah: sumber/multi_harga_pecahan.js, sumber/main.js (+ versi ringkas di js/).
+
+PEMBARUAN 2
+- Tulisan biru harga pecahan (⚖ 0,25 KG = Rp ...) di kartu Katalog Material menu transaksi dihapus.
+- Pencarian Katalog Material: jika yang diketik/di-scan SAMA PERSIS dengan kode barcode,
+  hanya barang dengan kode itu yang tampil (tanpa hasil mirip, tanpa filter kategori).
+
+PEMBARUAN — AUDIT TRANSAKSI MINUS
+- Transaksi sebelum tahun 2026 dianggap menguntungkan dan tidak muncul di Audit.
+- Mulai 2026, modal yang dipakai Audit adalah harga modal katalog yang berlaku
+  pada tanggal transaksi (diambil dari Riwayat Harga 📈 tiap barang).
+  Contoh: modal diubah tgl 10 Maret jadi Rp18.000, lalu diubah lagi tgl 1 Mei
+  jadi Rp20.000 → transaksi 10 Maret s/d 30 April diaudit pakai Rp18.000.
+- Kalau barang belum punya catatan perubahan modal sampai tanggal itu,
+  dipakai modal yang tercatat di transaksi saat dijual.
+- Berlaku juga untuk Excel Audit dan grafik Tren Kerugian di Statistik.
+
+PEMBARUAN — LAPORAN KEUANGAN: REORDER BARANG HPP TIDAK LAGI JADI BIAYA VARIABEL
+- Masalah lama: pembayaran PO/reorder ke supplier (semen, besi, dll) ikut masuk
+  "Biaya Variabel (Operasional)", padahal modal barang yang terjual sudah dihitung
+  di HPP. Modal terhitung dua kali, laba rugi jadi sangat merugi.
+- Aturan baru di menu Laporan Keuangan:
+  * Barang di PO yang SUDAH PERNAH KELUAR/TERJUAL (ada transaksi penjualan sampai
+    akhir bulan laporan) = perputaran modal HPP. Tidak dibebankan ke Biaya Variabel.
+  * Barang BARU (belum pernah ada transaksi) = tetap masuk Biaya Variabel.
+  * Pembayaran PO sebagian dibagi sesuai nilai tiap barang di PO tersebut.
+  * PO yang sudah dihapus / tanpa rincian barang tetap masuk Biaya Variabel.
+  * Pengeluaran yang dicatat manual (bukan lewat bayar PO) tetap Biaya Variabel.
+- Arus kas tidak berubah: uang yang benar-benar keluar ke supplier tetap tercatat.
+- Tampilan baru: baris "Reorder barang HPP (perputaran modal, tidak dibebankan)" di
+  Laba Rugi, dan tabel "REORDER BARANG KE SUPPLIER" (bagian HPP vs Biaya Variabel).
+- Ikut disesuaikan: sub-tab Pengeluaran, BEP & Rasio, Tren 6 Bulan, cetak/simpan,
+  PDF, dan Excel (ada sheet baru "Reorder PO").
+- File yang diubah: sumber/modules.js, sumber/keuangan_sync.js (+ versi ringkas di js/).
+
+PEMBARUAN — PERBAIKAN PEMBAYARAN SPLIT (TUNAI + TRANSFER)
+- Masalah: nominal split (tunai & transfer) tersimpan utuh di setiap baris barang.
+  Ringkasan Laporan menjumlahkannya per baris, jadi transaksi 4 barang dengan
+  transfer Rp500.000 terbaca transfer Rp2.000.000.
+- Sekarang split dihitung SEKALI per transaksi dan dibagi sesuai perbandingan
+  tunai : transfer, sehingga tunai + transfer selalu sama dengan omzet.
+- Berlaku untuk: kartu ringkasan menu Laporan (Tunai/Transfer), rekap shift,
+  struk/invoice/surat jalan. Data transaksi lama ikut terbaca benar tanpa diubah.
+- File yang diubah: sumber/core.js, sumber/main.js, sumber/features.js (+ js/).
+
+=== v4: Pengingat backup ===
+- Notif "BACKUP HARIAN DIPERLUKAN" sekarang punya tombol TUTUP dan tombol ✕.
+- Jika tidak direspon, notif tertutup otomatis setelah 10 detik (ada garis hitung mundur oranye).
+- Notif tetap muncul kembali tiap 30 menit selama belum backup hari ini.
+- File yang diubah: sumber/modules.js dan js/modules.js.
+
+=== PEMBARUAN POS ===
+- Input item PO hanya memakai nama barang; satuan dan harga/unit otomatis mengikuti Master.
+- Barang yang diterima dari PO otomatis membuat catatan hutang atas nama supplier.
+- Pembayaran PO dilakukan melalui menu HUTANG/PIUTANG, bukan dari aksi PO.
+- Pencarian Katalog Material menampilkan nama yang cocok lebih dahulu, lalu bagian NAMA BARANG YANG MIRIP.
+
+=== CATATAN SINKRONISASI ===
+- Nilai akses dari konfigurasi arsip awal tidak disertakan dalam paket ini.
+- Data berjalan secara lokal pada perangkat ini sampai koneksi Cloud dikonfigurasi.
+- Data dan akun lama tidak terdapat di arsip; ekspor CSV/JSON diperlukan untuk memindahkannya ke Lovable Cloud.
+
+=== PEMBARUAN — APLIKASI LEBIH RINGAN & BISA OFFLINE ===
+1. Library lokal: semua library ada di folder lib/ (tidak perlu internet).
+   - Saat dibuka hanya dimuat: lib/supabase.min.js (sinkron) dan lib/JsBarcode.all.min.js (tanpa menahan tampilan).
+   - PDF, Excel, grafik, screenshot dimuat saat dibutuhkan (js/lib_loader.js). Jika agak lama muncul "Menyiapkan...".
+   - Grafik di menu yang belum dibuka tidak memuat library sampai menunya terlihat.
+   - Cetak label barcode memakai lib/JsBarcode.all.min.js.
+2. Excel hanya ExcelJS. SheetJS dihapus; ekspor lama lewat js/xlsx_ringan.js (isi sama).
+   Impor file .xls lama (Excel 97-2003) tidak didukung: simpan ulang sebagai .xlsx (aplikasi memberi pesan).
+3. Kotak cari (katalog, laporan, master, log, CRM, retur, dll) jalan setelah berhenti mengetik 0,25 detik.
+   Enter / scan barcode langsung mencari.
+4. Pengaturan → MODE RINGAN (di bawah tombol gambar produk): ON = bayangan, transisi, animasi, blur dimatikan. Tersimpan.
+5. Kartu katalog memakai gambar kecil 220 px yang dimuat saat kartu terlihat. Gambar asli 800×800 tetap disimpan.
+6. Pengecekan tiap 1 detik diganti: hanya saat klik, Enter/scan, isi keranjang berubah, atau kembali ke jendela aplikasi.
+   Pengecekan ganti tanggal tiap 1 menit.
+File baru: sumber/lib_loader.js, sumber/xlsx_ringan.js, sumber/ringan.js, folder lib/.
+File diubah: index.html, style.css, sumber/main.js, karyawan.js, features.js, gambar_produk.js, gambar_keranjang.js, transaksi_rapi.js (+ js/).
+
+=== PEMBARUAN — PAGING & DETAIL PELANGGAN KERANJANG ===
+- RAB stok menipis dan daftar distribusi kategori: 10 data per halaman.
+- Total RAB, rencana yang disimpan, dan grafik kategori tetap memakai seluruh data.
+- Nama pelanggan CRM menampilkan alamat dan nomor HP di keranjang.
+- Nama baru: isi alamat/HP; data disimpan otomatis ke CRM ketika selesai mengisi
+  kolom (pindah kolom), dan diperiksa lagi saat menyimpan transaksi.
+- Detail pelanggan ikut tersimpan dalam draft. Mengganti/menghapus nama
+  mengosongkan kontak sebelumnya agar tidak terbawa ke pelanggan lain.
+- Sinkron online tetap mengikuti mekanisme sinkron CRM aplikasi yang sudah ada.
+- File tambahan: js/paging_pelanggan.js dan paging_pelanggan.css.
+
+=== PERBAIKAN — DISTRIBUSI KATEGORI PENGELUARAN ===
+- Daftar kategori tampil tanpa menunggu library grafik; grafik disiapkan sesudah panel tampil.
+- Tombol halaman berada di bawah distribusi, 10 kategori per halaman, termasuk setelah filter berubah.
+- Susunan nama, persentase dan nominal kategori tetap sejajar; grafik tetap memakai semua kategori.
+
+=== PERBAIKAN — TOTAL ITEM & QTY DOKUMEN ===
+- Invoice dan semua format surat jalan kini membedakan Total Item dan Total Qty.
+- Total Item = jumlah baris/jenis barang; Total Qty = jumlah seluruh satuan barang.
+- Contoh: 5 zak semen + 10 batang besi = 2 item dan 15 qty.
+- Struk thermal yang sudah memakai jumlah baris untuk Total Item tetap dipertahankan.
+- File yang diubah: js/surat_jalan.js.
+
+=== PEMBARUAN — TOTAL ITEM & QTY STRUK/PLG ===
+- Struk thermal, struk per PLG, cetak semua PLG, pratinjau, dan nota PDF menampilkan Total Item dan Total Qty.
+- Contoh: 5 zak semen + 10 batang besi = 2 item dan 15 qty.
+- Pengaturan tampilkan total item pada struk cetak tetap berlaku untuk kedua total; subtotal uang tetap terpisah.
+- Kedua total dicetak ringkas dalam satu baris: "Total Item (2), Total Qty (15)".
+
+=== PEMBARUAN — DESAINER LABEL GAYA OPENLABEL+ ===
+- Tombol 🏷️ CETAK LABEL di menu Master kini membuka desainer label gaya OpenLabel+.
+- Template awal "print 2 line 2D" 33×15mm: QR, nama barang 2 baris, harga.
+- Kode isi otomatis: {nama} {harga} {grosir} {barcode} {satuan} {kategori} {stok} {tanggal}.
+- Cetak label versi lama tetap ada lewat Menu → "Cetak label versi lama".
+- File baru: js/openlabel.js, lib/qrcode.min.js. File diubah: index.html.

@@ -1,0 +1,15 @@
+PERBAIKAN INPUT BARANG — V6
+
+1. Barang masuk dan keluar memakai rekomendasi nama dari Master saat diketik.
+2. Pencarian tidak membedakan huruf besar/kecil dan mendukung potongan kata.
+3. Pilih dengan klik/sentuh atau panah atas/bawah lalu Enter. ESC menutup daftar.
+4. Jika nama sama, lihat satuan, stok, dan ID agar barang yang dipilih tepat.
+5. Nama penerima/pengambil, cabang, catatan, dan input nama barang otomatis kapital. Kapital disimpan dalam laporan; nama pada Master tidak diubah.
+6. Perbaikan barcode, kuantitas scan berulang, struk POS80, telepon invoice, serta cetak catatan V5 tetap dipertahankan.
+
+Pengujian browser: kedua formulir, rekomendasi, keyboard, nama duplikat, barang dihapus, kapital, simpan dengan layanan cloud pengujian, dan tampilan ponsel lulus.
+Cetak barang masuk/keluar, invoice telepon, dan thermal 80/58 mm lulus uji regresi.
+Koneksi cloud asli dan perangkat scanner/printer fisik tidak diuji.
+
+Gunakan salinan/cadangan aplikasi dan data sebelum mengganti file.
+File aplikasi yang berubah dari V5 hanya js/barang_masuk.js dan js/barang_keluar.js.

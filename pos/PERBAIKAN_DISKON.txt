@@ -1,0 +1,29 @@
+PERBAIKAN KERANJANG — V7
+
+NOMINAL
+Beli Nominal adalah fitur pembelian berdasarkan uang: nilai uang dibagi harga
+satuan bersih menghasilkan jumlah barang. Fitur tetap tersedia di Atur.
+Label NOMINAL otomatis di baris keranjang dihapus karena bukan total tagihan.
+
+DISKON PER SATUAN
+Isi diskon dalam ribuan rupiah: 2 = Rp2.000 per zak/unit.
+Harga semen Rp72.000/zak - Rp2.000/zak = Rp70.000/zak.
+2 zak: subtotal Rp144.000, diskon Rp4.000, bayar Rp140.000.
+3 zak: subtotal Rp216.000, diskon Rp6.000, bayar Rp210.000.
+Diskon mengikuti perubahan jumlah, termasuk jumlah pecahan.
+Setiap barang memiliki diskon sendiri. Harga grosir tetap konsisten.
+Laporan tetap menyimpan diskon total baris supaya invoice/struk menghitung
+akumulasi dengan benar; laporan transaksi lama tidak diubah.
+Untuk draft/parkir lama yang dibuat sebelum V7, periksa kembali dan isi ulang
+diskon sesuai nilai per satuan sebelum melanjutkan pembayaran.
+
+PENGUJIAN
+python3 tests/cart-discount.spec.py
+python3 tests/movement-input.spec.py
+python3 tests/movement-print.spec.py
+python3 tests/invoice-phone.spec.py
+python3 tests/thermal-print.spec.py
+Memerlukan Python, playwright, bs4, dan Chromium Playwright.
+Uji browser lulus; penulisan cloud menggunakan pengganti lokal deterministik.
+Koneksi cloud toko dan printer fisik belum diuji.
+Perbaikan barcode, POS80, telepon invoice, serta input/cetak barang V6 tetap ada.

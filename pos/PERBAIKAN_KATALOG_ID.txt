@@ -1,0 +1,23 @@
+PERBAIKAN KATALOG MATERIAL — V8
+
+- Barang transaksi terakhir dicocokkan melalui kid transaksi dengan id katalog.
+- Nama sama dengan satuan KOTAK dan BH tidak lagi ikut dianggap terjual bersamaan.
+- Jumlah TERJUAL dihitung terpisah untuk setiap ID produk.
+- Tampilan tanpa pencarian/filter memuat produk yang benar-benar pernah ditransaksikan,
+  diurutkan dari transaksi terakhir. Jika belum ada riwayat ber-ID, katalog tetap tersedia.
+- Pencarian dan filter tetap dapat menampilkan barang lain untuk transaksi baru.
+- Urutan terakhir pada master katalog juga menggunakan ID, bukan nama.
+- Riwayat tanpa kid tidak ditebak berdasarkan nama; data lama tidak diubah.
+
+PENGUJIAN
+python3 tests/recent-materials.spec.py
+python3 tests/cart-discount.spec.py
+python3 tests/movement-input.spec.py
+python3 tests/movement-print.spec.py
+python3 tests/invoice-phone.spec.py
+python3 tests/thermal-print.spec.py
+
+Uji Chromium lulus: barang bernama sama dengan ID/satuan berbeda, jumlah terjual,
+pencarian, penyimpanan transaksi dan pembacaan katalog kembali, serta tampilan mobile.
+Pengujian memakai data dan penyimpanan lokal terisolasi; koneksi cloud toko asli
+serta scanner/printer fisik belum diuji. Semua perbaikan versi 7 tetap dipertahankan.

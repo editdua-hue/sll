@@ -1,0 +1,39 @@
+PERBAIKAN STRUK / PLG — PUTIAN POS80 (v3)
+
+Perubahan baru:
+- Judul/nama toko dibuat menjadi PNG hitam-putih pada 203 dpi sebelum mencetak.
+  Huruf judul tidak lagi diteruskan sebagai teks/font ke layanan cetak.
+- Gambar judul dibatasi 576 titik (80 mm) / 384 titik (58 mm), tanpa gambar
+  berwarna, dan nama panjang dibagi menjadi beberapa baris tanpa terpotong.
+- Dialog cetak baru dibuka setelah gambar judul, font, dan tata letak siap.
+- Satu jendela hanya memulai pencetakan sekali. Jendela ditutup setelah
+  dialog cetak selesai, bukan memakai waktu tutup yang tetap.
+- Berlaku pada struk transaksi, struk satu PLG, cetak ulang transaksi PLG,
+  dan cetak semua PLG. Isi barang, harga, total, dan pembayaran tidak diubah.
+- Dua perbaikan barcode sebelumnya tetap disertakan: barang sesuai barcode
+  dan scan berulang menambah jumlah di baris yang sama.
+
+File yang diubah untuk perbaikan cetak: js/modules.js.
+Tidak perlu memasang library baru atau memakai internet untuk gambar judul.
+
+Cara memakai:
+1. Cadangkan data POS terlebih dahulu. Ekstrak ZIP ke folder baru.
+2. Ganti file aplikasi POS yang biasa dipakai dengan isi folder pos ini.
+   Pertahankan konfigurasi koneksi pribadi yang sudah dipakai di perangkat.
+3. Pakai browser dan alamat POS yang sama. Jangan hapus data browser.
+4. Pilih kertas 80 mm pada pengaturan struk dan layanan cetak/driver POS80.
+   Gunakan skala 100%, matikan header/footer browser, dan uji satu struk dulu.
+5. Uji cetak ulang satu PLG, lalu cetak beberapa PLG berurutan.
+
+Batas pengujian:
+Gambar judul, kesiapan cetak, pemanggilan cetak tunggal, dan struk multi-PLG
+sudah diuji otomatis di Chromium. Belum diuji pada printer fisik Putian POS80.
+Foto saja tidak cukup untuk memastikan penyebabnya. POS menggunakan dialog
+cetak browser, bukan mengirim perintah ESC/POS langsung. Jika karakter acak
+masih keluar, masalah dapat berada pada layanan cetak/driver atau koneksi.
+Pilih profil driver yang sesuai Putian POS80/ESC-POS, kosongkan antrean cetak,
+dan coba halaman uji printer. Jika halaman uji juga rusak, perbaikan aplikasi
+saja tidak dapat mengatasi masalah tersebut. Catat nama layanan cetak/driver
+serta cara koneksi printer (USB/Bluetooth/LAN) untuk pemeriksaan lanjutan.
+
+Tes otomatis: tests/thermal-print.spec.py (memerlukan Python + Playwright).
